@@ -25,6 +25,10 @@ class App extends Component {
   }
 
   render() {
+    const UnmatchCount= this.state.tiles.filter(
+      tile=>!tile.flipped&&this.state.temporaryFlippedTiles[tile.id],
+    ).length;
+    const lock=UnmatchCount>=2;
     return (
       <div className="App">
         <AppHeader
@@ -41,6 +45,7 @@ class App extends Component {
           <TileGrid
             tiles={this.state.tiles}
             gameId={this.state.gameId}
+            lock={lock}
             onClick={this.onTileClick}
             onFlip={this.onTileFlip}
           />
