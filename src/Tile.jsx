@@ -82,6 +82,9 @@ class Tile extends Component {
   }
 
   _flipCard() {
+    if(this.props.lock){
+      return;
+    }
     this._internalFlipCard();
 
     // Enqueue a flip back to its original state
