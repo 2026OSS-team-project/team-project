@@ -6,6 +6,8 @@ import Footer from './Footer';
 import GameStats from './GameStats';
 import tileFactory from './tile-factory';
 import { GAME_WON, GAME_STARTED } from './game-states';
+import axios from 'axios';
+import randomSubarray from './random-subarray';
 
 import './App.css';
 
@@ -21,6 +23,9 @@ class App extends Component {
     this.state = {
       ...tileFactory.newGame(),
       gameId: 0,
+      pairCount: 15,
+      loading: false,
+      error: null,  
     };
   }
 
@@ -37,6 +42,9 @@ class App extends Component {
           onRestart={this.onRestartGame}
         />
         <div className="App-content">
+        <button onClick={() =>this.loadApiPhotos()}>강아지 사진 게임 시작</button>
+        {this.state.loading && <p>Loading...</p>}
+        {this.state.error && <p>{this.state.error}</p>}
           <GameStats
             moves={this.state.moves}
             gameState={this.state.gameState}
@@ -135,6 +143,40 @@ class App extends Component {
       temporarilyFlipped: this.state.temporaryFlippedTiles[matchingTile.id],
     };
   }
+
+  loadApiPhotos = async (count = this.state.pairCount) => {
+  this.setState({ loading: true, error: null, pairCount: count });
+  try {
+    const res = await axios.get(`https://dog.ceo/api/breeds/image/random/${count}`);
+    const urls = res.data.message;
+    const pairs = [];
+    for (let i = 0; i < urls.length; i++) {
+      pairs.push({ name: `dog-${i}`, logo: urls[i] });
+      pairs.push({ name: `dog-${i}`, logo: urls[i] });
+    }
+    const tiles = randomSubarray(pairs, pairs.length).map((item, id) => ({
+      id,
+      name: item.name,
+      logo: item.logo,
+      flipped: false,
+    }));
+    this.setState((prev) => ({
+      tiles,
+      moves: 0,
+      gameState: GAME_STARTED,
+      temporaryFlippedTiles: {},
+      gameId: prev.gameId + 1,
+    }));
+    } catch (err) {
+      this.setState({ error: '이미지를 불러오지 못했습니다.' });
+    } finally {
+      this.setState({ loading: false });
+    }
+  };
+
+
+
+
 }
 
 export default App;
