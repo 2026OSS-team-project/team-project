@@ -82,6 +82,9 @@ class Tile extends Component {
   }
 
   _flipCard() {
+    if(this.props.lock){
+      return;
+    }
     this._internalFlipCard();
 
     // Enqueue a flip back to its original state
@@ -119,12 +122,13 @@ class Tile extends Component {
   }
 
   _getCardStyles(logo = 'default.png') {
+    const isUrl = logo.startsWith('http');
     return {
-      backgroundImage: `url('assets/${logo || 'default.png'}')`,
+      backgroundImage: `url('${logo.startsWith('http') ? logo : `assets/${logo || 'default.png'}`}')`,
       backgroundRepeat: 'no-repeat',
       backgroundPosition: 'center center',
       backgroundOrigin: 'border-box',
-      backgroundSize: 48,
+      backgroundSize: isUrl ? 'cover' : 48,
       width: '100%',
       height: '100%',
     };

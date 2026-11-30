@@ -13,6 +13,7 @@ class TileGrid extends Component {
           return (
             <Tile
               key={`Tile-${this.props.gameId}-${i}`}
+              lock={this.props.lock}
               onClick={this.props.onClick.bind(this, tile)}
               onFlip={this.props.onFlip}
               {...tile}
