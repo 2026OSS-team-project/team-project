@@ -1,7 +1,7 @@
-import React, { Component } from 'react';
-import PropTypes from 'prop-types';
+import React, { Component } from "react";
+import PropTypes from "prop-types";
 
-import './Tile.css';
+import "./Tile.css";
 
 class Tile extends Component {
   constructor(props) {
@@ -24,10 +24,12 @@ class Tile extends Component {
 
   render() {
     const classes = [
-      'Tile-card',
-      this.state.flipped ? 'flipped' : '',
-      !this.state.initialized ? 'no-transition' : '',
-    ].filter(Boolean).join(' ');
+      "Tile-card",
+      this.state.flipped ? "flipped" : "",
+      !this.state.initialized ? "no-transition" : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
 
     return (
       <section className="Tile-container" onClick={this._flipCard.bind(this)}>
@@ -60,8 +62,20 @@ class Tile extends Component {
     if (prevState.flipped !== this.state.flipped) {
       this.props.onFlip(this.props.id, this.state.flipped);
     }
-    if (prevProps.flipped !== this.props.flipped && this.props.flipped !== prevState.flipped) {
+    if (
+      prevProps.flipped !== this.props.flipped &&
+      this.props.flipped !== prevState.flipped
+    ) {
       this._cancelAnimation();
+    }
+    // 짝이 안 맞는 카드 2장이 열려 lock이 true가 되면, 열려 있던 두 카드 모두 0.8초 뒤 닫기
+    if (
+      !prevProps.lock &&
+      this.props.lock &&
+      this.state.flipped &&
+      !this.props.flipped
+    ) {
+      this._enqueueAnimation(800);
     }
   }
 
@@ -82,23 +96,10 @@ class Tile extends Component {
   }
 
   _flipCard() {
-    if(this.props.lock){
+    if (this.props.lock || this.props.flipped || this.state.flipped) {
       return;
     }
     this._internalFlipCard();
-
-    // Enqueue a flip back to its original state
-    // only if we don't already have a pending one, otherwise
-    // cancel it.
-    // The animation only works if the card hasn't already
-    // been flipped via props.
-    if (!this.state.pendingAnimationId) {
-      if (!this.props.flipped) {
-        this._enqueueAnimation();
-      }
-    } else {
-      this._cancelAnimation();
-    }
 
     // Call public callback
     this.props.onClick();
@@ -121,16 +122,16 @@ class Tile extends Component {
     });
   }
 
-  _getCardStyles(logo = 'default.png') {
-    const isUrl = logo.startsWith('http');
+  _getCardStyles(logo = "default.png") {
+    const isUrl = logo.startsWith("http");
     return {
-      backgroundImage: `url('${logo.startsWith('http') ? logo : `assets/${logo || 'default.png'}`}')`,
-      backgroundRepeat: 'no-repeat',
-      backgroundPosition: 'center center',
-      backgroundOrigin: 'border-box',
-      backgroundSize: isUrl ? 'cover' : 48,
-      width: '100%',
-      height: '100%',
+      backgroundImage: `url('${logo.startsWith("http") ? logo : `assets/${logo || "default.png"}`}')`,
+      backgroundRepeat: "no-repeat",
+      backgroundPosition: "center center",
+      backgroundOrigin: "border-box",
+      backgroundSize: isUrl ? "cover" : 48,
+      width: "100%",
+      height: "100%",
     };
   }
 }
