@@ -98,17 +98,12 @@ class App extends Component {
   }
 
   onTileFlip(tileId, isFlipped) {
-    const temporaryFlippedTiles = Object.assign(
-      {},
-      this.state.temporaryFlippedTiles,
-      {
+    this.setState((prevState) => ({
+      temporaryFlippedTiles: {
+        ...prevState.temporaryFlippedTiles,
         [tileId]: isFlipped,
       },
-    );
-
-    this.setState({
-      temporaryFlippedTiles,
-    });
+    }));
   }
 
   onRestartGame() {
