@@ -2,7 +2,14 @@ import React, { useState } from "react";
 import Footer from "./Footer";
 import "./indexPage.css";
 
-function IndexPage({ levels, initialLevel, onStartGame }) {
+function IndexPage({
+  levels,
+  initialLevel,
+  onStartGame,
+  user,
+  onGoogleLogin,
+  onLogout,
+}) {
   const [step, setStep] = useState("mode"); // "mode" | "setup"
   const [selectedLevel, setSelectedLevel] = useState(initialLevel);
   const [photoMode, setPhotoMode] = useState("default"); // "default" | "dog"
@@ -19,20 +26,36 @@ function IndexPage({ levels, initialLevel, onStartGame }) {
         <header className="App-header">
           <div className="App-header-title">Memory Puzzle</div>
           <div className="App-header-controls">
-            <button
-              className="google-login-btn"
-              onClick={() => alert("준비중")}
-            >
-              <span className="google-badge">G</span>
-              Google 로그인
-            </button>
+            {user ? (
+              <div className="user-profile-bar">
+                {user.photoURL && (
+                  <img
+                    className="user-avatar"
+                    src={user.photoURL}
+                    alt="프로필"
+                    referrerPolicy="no-referrer"
+                  />
+                )}
+                <span className="user-name">{user.displayName}님</span>
+                <button className="google-login-btn" onClick={onLogout}>
+                  로그아웃
+                </button>
+              </div>
+            ) : (
+              <button className="google-login-btn" onClick={onGoogleLogin}>
+                <span className="google-badge">G</span>
+                Google 로그인
+              </button>
+            )}
           </div>
         </header>
 
         <div className="App-content">
           <div className="IndexPage-card">
             <h2 className="IndexPage-heading">플레이 모드 선택</h2>
-            <p className="IndexPage-subtext">원하는 모드를 선택해 시작하세요.</p>
+            <p className="IndexPage-subtext">
+              원하는 모드를 선택해 시작하세요.
+            </p>
 
             <div className="IndexPage-mode-group">
               <button
@@ -43,9 +66,7 @@ function IndexPage({ levels, initialLevel, onStartGame }) {
               </button>
               <button
                 className="IndexPage-btn secondary"
-                onClick={() =>
-                  alert("준비 ")
-                }
+                onClick={() => alert("준비중")}
               >
                 멀티 플레이
               </button>
@@ -75,7 +96,6 @@ function IndexPage({ levels, initialLevel, onStartGame }) {
     dogPhotoText = "✓ 강아지 사진";
   }
 
-  // 난이도 버튼 목록 만들기
   const levelKeys = Object.keys(levels);
   const levelButtons = [];
 
@@ -99,7 +119,7 @@ function IndexPage({ levels, initialLevel, onStartGame }) {
         onClick={() => setSelectedLevel(levelNum)}
       >
         {btnText}
-      </button>
+      </button>,
     );
   }
 
