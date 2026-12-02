@@ -40,7 +40,23 @@ class Tile extends Component {
             </div>
           </figure>
           <figure className="back">
-            <div style={this._getCardStyles(this.props.logo)} />
+            {this.props.isBonus ? (
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  width: "100%",
+                  height: "100%",
+                  fontSize: "28px",
+                  backgroundColor: "#ffe082",
+                }}
+              >
+                ★
+              </div>
+            ) : (
+              <div style={this._getCardStyles(this.props.logo)} />
+            )}
           </figure>
         </div>
       </section>
