@@ -4,6 +4,7 @@ import TileGrid from "./TileGrid";
 import AppHeader from "./AppHeader";
 import Footer from "./Footer";
 import GameStats from "./GameStats";
+import IndexPage from "./indexPage";
 import tileFactory from "./tile-factory";
 import { GAME_WON, GAME_STARTED } from "./game-states";
 import axios from "axios";
@@ -27,13 +28,15 @@ class App extends Component {
     this.onTileFlip = this.onTileFlip.bind(this);
     this.onRestartGame = this.onRestartGame.bind(this);
     this.onNewGame = this.onNewGame.bind(this);
-    this.onLevelChange = this.onLevelChange.bind(this);
+    this.startGame = this.startGame.bind(this);
+    this.goHome = this.goHome.bind(this);
 
     const initialLevel = 2; // 기본값: Level 2 (4x4)
     const initialSize = LEVELS[initialLevel].size;
 
     this.state = {
       ...tileFactory.newGame(initialSize),
+      page: "index",
       gameId: 0,
       level: initialLevel,
       isDogMode: false,
@@ -43,6 +46,15 @@ class App extends Component {
   }
 
   render() {
+    if (this.state.page === "index") {
+      return (
+        <IndexPage
+          levels={LEVELS}
+          initialLevel={this.state.level}
+          onStartGame={this.startGame}
+        />
+      );
+    }
     const gridSize = LEVELS[this.state.level].size;
     const UnmatchCount = this.state.tiles.filter(
       (tile) => !tile.flipped && this.state.temporaryFlippedTiles[tile.id],
@@ -55,28 +67,9 @@ class App extends Component {
           moves={this.state.moves}
           onNewGame={this.onNewGame}
           onRestart={this.onRestartGame}
+          onGoHome={this.goHome}
         />
         <div className="App-content">
-          <div
-            style={{
-              marginBottom: "12px",
-              display: "flex",
-              gap: "8px",
-              justifyContent: "center",
-            }}
-          >
-            <select value={this.state.level} onChange={this.onLevelChange}>
-              {Object.entries(LEVELS).map(([key, { label }]) => (
-                <option key={key} value={key}>
-                  {label}
-                </option>
-              ))}
-            </select>
-            <button onClick={() => this.loadApiPhotos(gridSize)}>
-              강아지 사진 게임 시작
-            </button>
-          </div>
-
           {this.state.loading && <p>Loading...</p>}
           {this.state.error && <p>{this.state.error}</p>}
 
@@ -138,19 +131,23 @@ class App extends Component {
     }));
   }
 
-  onLevelChange(e) {
-    const nextLevel = Number(e.target.value);
-    const nextSize = LEVELS[nextLevel].size;
+  startGame(selectedLevel, useDogMode) {
+    const size = LEVELS[selectedLevel].size;
 
-    this.setState({ level: nextLevel }, () => {
-      if (this.state.isDogMode) {
-        this.loadApiPhotos(nextSize);
-      } else {
-        this.onNewGame();
-      }
-    });
+    if (useDogMode) {
+      this.setState({ page: "game", level: selectedLevel }, () => {
+        this.loadApiPhotos(size);
+      });
+    } else {
+      this.setState((prevState) => ({
+        ...tileFactory.newGame(size),
+        page: "game",
+        level: selectedLevel,
+        isDogMode: false,
+        gameId: prevState.gameId + 1,
+      }));
+    }
   }
-
   onRestartGame() {
     this.setState((prevState) => ({
       moves: 0,
@@ -165,11 +162,19 @@ class App extends Component {
 
   onNewGame() {
     const gridSize = LEVELS[this.state.level].size;
+    if (this.state.isDogMode) {
+      this.loadApiPhotos(gridSize);
+      return;
+    }
     this.setState((prevState) => ({
       ...tileFactory.newGame(gridSize),
       isDogMode: false,
       gameId: prevState.gameId + 1,
     }));
+  }
+
+  goHome() {
+    this.setState({ page: "index" });
   }
 
   _getMatchingTile(tile) {
