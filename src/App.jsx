@@ -1,4 +1,6 @@
 import React, { Component } from "react";
+import axios from "axios";
+import { signInWithPopup, signOut, onAuthStateChanged } from "firebase/auth";
 
 import TileGrid from "./TileGrid";
 import AppHeader from "./AppHeader";
@@ -7,8 +9,8 @@ import GameStats from "./GameStats";
 import IndexPage from "./indexPage";
 import tileFactory from "./tile-factory";
 import { GAME_WON, GAME_STARTED } from "./game-states";
-import axios from "axios";
 import randomSubarray from "./random-subarray";
+import { auth, googleProvider } from "./firebase";
 
 import "./App.css";
 
@@ -42,8 +44,38 @@ class App extends Component {
       isDogMode: false,
       loading: false,
       error: null,
+      user: null,
     };
   }
+
+  componentDidMount() {
+    this.unsubscribeAuth = onAuthStateChanged(auth, (user) => {
+      this.setState({ user });
+    });
+  }
+
+  componentWillUnmount() {
+    if (this.unsubscribeAuth) {
+      this.unsubscribeAuth();
+    }
+  }
+
+  handleGoogleLogin = async () => {
+    try {
+      await signInWithPopup(auth, googleProvider);
+    } catch (err) {
+      console.error("Google 로그인 실패:", err);
+      alert("로그인에 실패했습니다.");
+    }
+  };
+
+  handleLogout = async () => {
+    try {
+      await signOut(auth);
+    } catch (err) {
+      console.error("로그아웃 실패:", err);
+    }
+  };
 
   render() {
     if (this.state.page === "index") {
@@ -52,9 +84,13 @@ class App extends Component {
           levels={LEVELS}
           initialLevel={this.state.level}
           onStartGame={this.startGame}
+          user={this.state.user}
+          onGoogleLogin={this.handleGoogleLogin}
+          onLogout={this.handleLogout}
         />
       );
     }
+
     const gridSize = LEVELS[this.state.level].size;
     const UnmatchCount = this.state.tiles.filter(
       (tile) => !tile.flipped && this.state.temporaryFlippedTiles[tile.id],
@@ -148,6 +184,7 @@ class App extends Component {
       }));
     }
   }
+
   onRestartGame() {
     this.setState((prevState) => ({
       moves: 0,
