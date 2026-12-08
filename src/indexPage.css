@@ -200,3 +200,24 @@
   font-size: 14px;
   font-weight: 500;
 }
+
+.IndexPage-select {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background-color: #fff;
+  color: #333;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.IndexPage-select:hover,
+.IndexPage-select:focus {
+  border-color: #4a7c7c;
+  outline: none;
+}

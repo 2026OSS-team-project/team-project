@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import axios from "axios";
+import { fetchPhotoUrls } from "./photoApiService";
 import { signInWithPopup, signOut, onAuthStateChanged } from "firebase/auth";
 
 import TileGrid from "./TileGrid";
@@ -45,7 +45,7 @@ class App extends Component {
       page: "index",
       gameId: 0,
       level: initialLevel,
-      isDogMode: false,
+      photoMode: "default",
       loading: false,
       error: null,
       user: null,
@@ -235,21 +235,22 @@ class App extends Component {
     }));
   }
 
-  startGame(selectedLevel, useDogMode) {
+  startGame(selectedLevel, photoMode) {
     this.resetTimer();
     const size = LEVELS[selectedLevel].size;
 
-    if (useDogMode) {
+    if (photoMode !== "default") {
       this.setState(
         {
           page: "game",
           level: selectedLevel,
+          photoMode: photoMode,
           elapsedMs: 0,
           isNewRecord: false,
           bestTimeMs: null,
         },
         () => {
-          this.loadApiPhotos(size);
+          this.loadApiPhotos(size, photoMode);
         },
       );
     } else {
@@ -257,7 +258,7 @@ class App extends Component {
         ...tileFactory.newGame(size),
         page: "game",
         level: selectedLevel,
-        isDogMode: false,
+        photoMode: "default",
         elapsedMs: 0,
         isNewRecord: false,
         bestTimeMs: null,
@@ -285,13 +286,15 @@ class App extends Component {
   onNewGame() {
     this.resetTimer();
     const gridSize = LEVELS[this.state.level].size;
-    if (this.state.isDogMode) {
-      this.loadApiPhotos(gridSize);
+
+    if (this.state.photoMode !== "default") {
+      this.loadApiPhotos(gridSize, this.state.photoMode);
       return;
     }
+
     this.setState((prevState) => ({
       ...tileFactory.newGame(gridSize),
-      isDogMode: false,
+      photoMode: "default",
       elapsedMs: 0,
       isNewRecord: false,
       bestTimeMs: null,
@@ -299,27 +302,10 @@ class App extends Component {
     }));
   }
 
-  goHome() {
-    this.resetTimer();
-    this.setState({ page: "index", elapsedMs: 0 });
-  }
-
-  _getMatchingTile(tile) {
-    const matchingTile = this.state.tiles.find(
-      (t) => t.id !== tile.id && t.name === tile.name,
-    );
-
-    if (!matchingTile) {
-      return { tile: null, temporarilyFlipped: false };
-    }
-
-    return {
-      tile: matchingTile,
-      temporarilyFlipped: this.state.temporaryFlippedTiles[matchingTile.id],
-    };
-  }
-
-  loadApiPhotos = async (gridSize = LEVELS[this.state.level].size) => {
+  loadApiPhotos = async (
+    gridSize = LEVELS[this.state.level].size,
+    mode = this.state.photoMode,
+  ) => {
     this.resetTimer();
     const totalTiles = gridSize * gridSize;
     const pairCount = Math.floor(totalTiles / 2);
@@ -327,26 +313,25 @@ class App extends Component {
     this.setState({
       loading: true,
       error: null,
-      isDogMode: true,
+      photoMode: mode,
       elapsedMs: 0,
       isNewRecord: false,
       bestTimeMs: null,
     });
+
     try {
-      const res = await axios.get(
-        `https://dog.ceo/api/breeds/image/random/${pairCount}`,
-      );
-      const urls = res.data.message;
+      const urls = await fetchPhotoUrls(mode, pairCount);
       const pairs = [];
+
       for (let i = 0; i < urls.length; i++) {
         pairs.push({
-          name: `dog-${i}`,
+          name: `${mode}-${i}`,
           logo: urls[i],
           isBonus: false,
           flipped: false,
         });
         pairs.push({
-          name: `dog-${i}`,
+          name: `${mode}-${i}`,
           logo: urls[i],
           isBonus: false,
           flipped: false,
@@ -382,6 +367,26 @@ class App extends Component {
       this.setState({ loading: false });
     }
   };
+
+  goHome() {
+    this.resetTimer();
+    this.setState({ page: "index", elapsedMs: 0 });
+  }
+
+  _getMatchingTile(tile) {
+    const matchingTile = this.state.tiles.find(
+      (t) => t.id !== tile.id && t.name === tile.name,
+    );
+
+    if (!matchingTile) {
+      return { tile: null, temporarilyFlipped: false };
+    }
+
+    return {
+      tile: matchingTile,
+      temporarilyFlipped: this.state.temporaryFlippedTiles[matchingTile.id],
+    };
+  }
 }
 
 export default App;
