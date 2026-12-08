@@ -139,13 +139,24 @@ class Tile extends Component {
   }
 
   _getCardStyles(logo = "default.png") {
-    const isUrl = logo.startsWith("http");
+    const safeLogo = logo || "default.png";
+    const isExternalImage =
+      safeLogo.startsWith("http") || safeLogo.startsWith("data:image");
+
+    let imageUrl = `assets/${safeLogo}`;
+    let imageSize = 48;
+
+    if (isExternalImage) {
+      imageUrl = safeLogo;
+      imageSize = "cover";
+    }
+
     return {
-      backgroundImage: `url('${logo.startsWith("http") ? logo : `assets/${logo || "default.png"}`}')`,
+      backgroundImage: `url('${imageUrl}')`,
       backgroundRepeat: "no-repeat",
       backgroundPosition: "center center",
       backgroundOrigin: "border-box",
-      backgroundSize: isUrl ? "cover" : 48,
+      backgroundSize: imageSize,
       width: "100%",
       height: "100%",
     };
