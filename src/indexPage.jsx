@@ -1,5 +1,7 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Footer from "./Footer";
+import RankingBoard from "./RankingBoard";
+import { getMyBestRecords, formatTime } from "./rankingService";
 import "./indexPage.css";
 
 function IndexPage({
@@ -10,21 +12,50 @@ function IndexPage({
   onGoogleLogin,
   onLogout,
 }) {
-  const [step, setStep] = useState("mode"); // "mode" | "setup"
+  const [step, setStep] = useState("mode"); // "mode" | "setup" | "ranking"
   const [selectedLevel, setSelectedLevel] = useState(initialLevel);
   const [photoMode, setPhotoMode] = useState("default"); // "default" | "dog"
+  const [myRecords, setMyRecords] = useState({});
+
+  useEffect(() => {
+    if (!user) {
+      setMyRecords({});
+      return;
+    }
+    const levelKeys = Object.keys(levels);
+    getMyBestRecords(user.uid, levelKeys)
+      .then(setMyRecords)
+      .catch((err) => console.error("내 기록 불러오기 실패:", err));
+  }, [user, levels, step]);
 
   function handleStart() {
     const isDogMode = photoMode === "dog";
     onStartGame(selectedLevel, isDogMode);
   }
 
-  // 1단계: 플레이 모드 선택 화면
+  // 랭킹 화면
+  if (step === "ranking") {
+    return (
+      <RankingBoard
+        levels={levels}
+        initialLevel={selectedLevel}
+        user={user}
+        onBack={() => setStep("mode")}
+      />
+    );
+  }
+
   if (step === "mode") {
     return (
       <div className="App">
         <header className="App-header">
-          <div className="App-header-title">Memory Puzzle</div>
+          <div
+            className="App-header-title"
+            onClick={() => setStep("mode")}
+            style={{ cursor: "pointer" }}
+          >
+            Memory Puzzle
+          </div>
           <div className="App-header-controls">
             {user ? (
               <div className="user-profile-bar">
@@ -70,6 +101,12 @@ function IndexPage({
               >
                 멀티 플레이
               </button>
+              <button
+                className="IndexPage-btn secondary"
+                onClick={() => setStep("ranking")}
+              >
+                🏆 랭킹 보기
+              </button>
             </div>
           </div>
         </div>
@@ -81,52 +118,19 @@ function IndexPage({
 
   // 2단계: 난이도 및 사진 설정 화면
   const selectedLevelLabel = levels[selectedLevel].label;
-
-  let selectedPhotoLabel = "기본 사진";
-  let defaultPhotoClass = "IndexPage-option-btn active";
-  let defaultPhotoText = "✓ 기본 사진";
-  let dogPhotoClass = "IndexPage-option-btn";
-  let dogPhotoText = "강아지 사진";
-
-  if (photoMode === "dog") {
-    selectedPhotoLabel = "강아지 사진";
-    defaultPhotoClass = "IndexPage-option-btn";
-    defaultPhotoText = "기본 사진";
-    dogPhotoClass = "IndexPage-option-btn active";
-    dogPhotoText = "✓ 강아지 사진";
-  }
-
-  const levelKeys = Object.keys(levels);
-  const levelButtons = [];
-
-  for (let i = 0; i < levelKeys.length; i++) {
-    const key = levelKeys[i];
-    const levelNum = Number(key);
-    const label = levels[key].label;
-
-    let btnClass = "IndexPage-option-btn";
-    let btnText = label;
-
-    if (selectedLevel === levelNum) {
-      btnClass = "IndexPage-option-btn active";
-      btnText = "✓ " + label;
-    }
-
-    levelButtons.push(
-      <button
-        key={key}
-        className={btnClass}
-        onClick={() => setSelectedLevel(levelNum)}
-      >
-        {btnText}
-      </button>,
-    );
-  }
+  const isDog = photoMode === "dog";
+  const selectedPhotoLabel = isDog ? "강아지 사진" : "기본 사진";
 
   return (
     <div className="App">
       <header className="App-header">
-        <div className="App-header-title">Memory Puzzle</div>
+        <div
+          className="App-header-title"
+          onClick={() => setStep("mode")}
+          style={{ cursor: "pointer" }}
+        >
+          Memory Puzzle
+        </div>
         <div className="App-header-controls">
           <button className="header-btn" onClick={() => setStep("mode")}>
             ← 뒤로가기
@@ -140,23 +144,48 @@ function IndexPage({
 
           <div className="IndexPage-section">
             <p className="IndexPage-label">난이도 선택</p>
-            <div className="IndexPage-level-list">{levelButtons}</div>
+            <div className="IndexPage-level-list">
+              {Object.entries(levels).map(([key, { label }]) => {
+                const levelNum = Number(key);
+                const isSelected = selectedLevel === levelNum;
+                const best = myRecords[key];
+                return (
+                  <button
+                    key={key}
+                    className={`IndexPage-option-btn ${isSelected ? "active" : ""}`}
+                    onClick={() => setSelectedLevel(levelNum)}
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                    }}
+                  >
+                    <span>{isSelected ? `✓ ${label}` : label}</span>
+                    {best != null && (
+                      <span style={{ fontSize: 12, opacity: 0.85 }}>
+                        최고 {formatTime(best)}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="IndexPage-section">
             <p className="IndexPage-label">사진 선택</p>
             <div className="IndexPage-photo-grid">
               <button
-                className={defaultPhotoClass}
+                className={`IndexPage-option-btn ${!isDog ? "active" : ""}`}
                 onClick={() => setPhotoMode("default")}
               >
-                {defaultPhotoText}
+                {!isDog ? "✓ 기본 사진" : "기본 사진"}
               </button>
               <button
-                className={dogPhotoClass}
+                className={`IndexPage-option-btn ${isDog ? "active" : ""}`}
                 onClick={() => setPhotoMode("dog")}
               >
-                {dogPhotoText}
+                {isDog ? "✓ 강아지 사진" : "강아지 사진"}
               </button>
             </div>
           </div>

@@ -11,6 +11,7 @@ import tileFactory from "./tile-factory";
 import { GAME_WON, GAME_STARTED } from "./game-states";
 import randomSubarray from "./random-subarray";
 import { auth, googleProvider } from "./firebase";
+import { saveBestRecord } from "./rankingService";
 
 import "./App.css";
 
@@ -33,7 +34,10 @@ class App extends Component {
     this.startGame = this.startGame.bind(this);
     this.goHome = this.goHome.bind(this);
 
-    const initialLevel = 2; // 기본값: Level 2 (4x4)
+    this.timerId = null;
+    this.startTime = null;
+
+    const initialLevel = 2;
     const initialSize = LEVELS[initialLevel].size;
 
     this.state = {
@@ -45,6 +49,9 @@ class App extends Component {
       loading: false,
       error: null,
       user: null,
+      elapsedMs: 0,
+      isNewRecord: false,
+      bestTimeMs: null,
     };
   }
 
@@ -55,10 +62,44 @@ class App extends Component {
   }
 
   componentWillUnmount() {
+    this.stopTimer();
     if (this.unsubscribeAuth) {
       this.unsubscribeAuth();
     }
   }
+
+  startTimer() {
+    if (this.timerId) return;
+    this.startTime = Date.now();
+    this.timerId = setInterval(() => {
+      this.setState({ elapsedMs: Date.now() - this.startTime });
+    }, 100);
+  }
+
+  stopTimer() {
+    if (this.timerId) {
+      clearInterval(this.timerId);
+      this.timerId = null;
+    }
+  }
+
+  resetTimer() {
+    this.stopTimer();
+    this.startTime = null;
+  }
+
+  handleSaveRecord = async (level, timeMs, moves) => {
+    if (!this.state.user) return;
+    try {
+      const result = await saveBestRecord(this.state.user, level, timeMs, moves);
+      this.setState({
+        isNewRecord: result.isNewRecord,
+        bestTimeMs: result.bestTimeMs,
+      });
+    } catch (err) {
+      console.error("최고 기록 저장 실패:", err);
+    }
+  };
 
   handleGoogleLogin = async () => {
     try {
@@ -101,6 +142,7 @@ class App extends Component {
       <div className="App">
         <AppHeader
           moves={this.state.moves}
+          elapsedMs={this.state.elapsedMs}
           onNewGame={this.onNewGame}
           onRestart={this.onRestartGame}
           onGoHome={this.goHome}
@@ -111,7 +153,11 @@ class App extends Component {
 
           <GameStats
             moves={this.state.moves}
+            elapsedMs={this.state.elapsedMs}
             gameState={this.state.gameState}
+            isNewRecord={this.state.isNewRecord}
+            bestTimeMs={this.state.bestTimeMs}
+            user={this.state.user}
             onRestart={this.onRestartGame}
           />
           <TileGrid
@@ -129,7 +175,14 @@ class App extends Component {
   }
 
   onTileClick(tile) {
+    // 첫 카드 클릭 시 타이머 시작
+    if (!this.timerId && this.state.gameState === GAME_STARTED) {
+      this.startTimer();
+    }
+
     const matchingTile = this._getMatchingTile(tile);
+    const nextMoves = this.state.moves + 1;
+
     if (matchingTile.temporarilyFlipped) {
       const modifiedTiles = [].concat(this.state.tiles).map((t) => {
         if (t.id === tile.id || t.id === matchingTile.tile.id) {
@@ -138,7 +191,6 @@ class App extends Component {
             flipped: true,
           };
         }
-
         return t;
       });
 
@@ -147,15 +199,31 @@ class App extends Component {
         true,
       );
 
+      if (gameWon) {
+        const finalTimeMs = this.startTime
+          ? Date.now() - this.startTime
+          : this.state.elapsedMs;
+        this.stopTimer();
+
+        this.setState({
+          tiles: modifiedTiles,
+          gameState: GAME_WON,
+          moves: nextMoves,
+          elapsedMs: finalTimeMs,
+        });
+        this.handleSaveRecord(this.state.level, finalTimeMs, nextMoves);
+        return;
+      }
+
       this.setState({
         tiles: modifiedTiles,
-        gameState: gameWon ? GAME_WON : GAME_STARTED,
+        gameState: GAME_STARTED,
+        moves: nextMoves,
       });
+      return;
     }
 
-    this.setState((prevState) => ({
-      moves: prevState.moves + 1,
-    }));
+    this.setState({ moves: nextMoves });
   }
 
   onTileFlip(tileId, isFlipped) {
@@ -168,26 +236,43 @@ class App extends Component {
   }
 
   startGame(selectedLevel, useDogMode) {
+    this.resetTimer();
     const size = LEVELS[selectedLevel].size;
 
     if (useDogMode) {
-      this.setState({ page: "game", level: selectedLevel }, () => {
-        this.loadApiPhotos(size);
-      });
+      this.setState(
+        {
+          page: "game",
+          level: selectedLevel,
+          elapsedMs: 0,
+          isNewRecord: false,
+          bestTimeMs: null,
+        },
+        () => {
+          this.loadApiPhotos(size);
+        },
+      );
     } else {
       this.setState((prevState) => ({
         ...tileFactory.newGame(size),
         page: "game",
         level: selectedLevel,
         isDogMode: false,
+        elapsedMs: 0,
+        isNewRecord: false,
+        bestTimeMs: null,
         gameId: prevState.gameId + 1,
       }));
     }
   }
 
   onRestartGame() {
+    this.resetTimer();
     this.setState((prevState) => ({
       moves: 0,
+      elapsedMs: 0,
+      isNewRecord: false,
+      bestTimeMs: null,
       gameState: GAME_STARTED,
       temporaryFlippedTiles: {},
       tiles: prevState.tiles.map((tile) => ({
@@ -198,6 +283,7 @@ class App extends Component {
   }
 
   onNewGame() {
+    this.resetTimer();
     const gridSize = LEVELS[this.state.level].size;
     if (this.state.isDogMode) {
       this.loadApiPhotos(gridSize);
@@ -206,12 +292,16 @@ class App extends Component {
     this.setState((prevState) => ({
       ...tileFactory.newGame(gridSize),
       isDogMode: false,
+      elapsedMs: 0,
+      isNewRecord: false,
+      bestTimeMs: null,
       gameId: prevState.gameId + 1,
     }));
   }
 
   goHome() {
-    this.setState({ page: "index" });
+    this.resetTimer();
+    this.setState({ page: "index", elapsedMs: 0 });
   }
 
   _getMatchingTile(tile) {
@@ -230,10 +320,18 @@ class App extends Component {
   }
 
   loadApiPhotos = async (gridSize = LEVELS[this.state.level].size) => {
+    this.resetTimer();
     const totalTiles = gridSize * gridSize;
     const pairCount = Math.floor(totalTiles / 2);
 
-    this.setState({ loading: true, error: null, isDogMode: true });
+    this.setState({
+      loading: true,
+      error: null,
+      isDogMode: true,
+      elapsedMs: 0,
+      isNewRecord: false,
+      bestTimeMs: null,
+    });
     try {
       const res = await axios.get(
         `https://dog.ceo/api/breeds/image/random/${pairCount}`,
