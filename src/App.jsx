@@ -33,6 +33,7 @@ class App extends Component {
     this.onNewGame = this.onNewGame.bind(this);
     this.startGame = this.startGame.bind(this);
     this.goHome = this.goHome.bind(this);
+    this.goRoomList = this.goRoomList.bind(this);
 
     this.timerId = null;
     this.startTime = null;
@@ -43,6 +44,7 @@ class App extends Component {
     this.state = {
       ...tileFactory.newGame(initialSize),
       page: "index",
+      initialIndexStep: "mode",
       gameId: 0,
       level: initialLevel,
       photoMode: "default",
@@ -92,7 +94,12 @@ class App extends Component {
   handleSaveRecord = async (level, timeMs, moves) => {
     if (!this.state.user) return;
     try {
-      const result = await saveBestRecord(this.state.user, level, timeMs, moves);
+      const result = await saveBestRecord(
+        this.state.user,
+        level,
+        timeMs,
+        moves,
+      );
       this.setState({
         isNewRecord: result.isNewRecord,
         bestTimeMs: result.bestTimeMs,
@@ -125,6 +132,7 @@ class App extends Component {
         <IndexPage
           levels={LEVELS}
           initialLevel={this.state.level}
+          initialStep={this.state.initialIndexStep}
           onStartGame={this.startGame}
           user={this.state.user}
           onGoogleLogin={this.handleGoogleLogin}
@@ -152,6 +160,7 @@ class App extends Component {
           onNewGame={this.onNewGame}
           onRestart={this.onRestartGame}
           onGoHome={this.goHome}
+          onGoRoomList={this.goRoomList}
         />
         <div className="App-content">
           {this.state.loading && <p>Loading...</p>}
@@ -460,9 +469,13 @@ class App extends Component {
 
   goHome() {
     this.resetTimer();
-    this.setState({ page: "index", elapsedMs: 0 });
+    this.setState({ page: "index", initialIndexStep: "mode", elapsedMs: 0 });
   }
 
+  goRoomList() {
+    this.resetTimer();
+    this.setState({ page: "index", initialIndexStep: "rooms", elapsedMs: 0 });
+  }
   _getMatchingTile(tile) {
     let matchingTile = null;
     for (let i = 0; i < this.state.tiles.length; i++) {

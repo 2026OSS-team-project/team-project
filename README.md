@@ -29,8 +29,8 @@
 3. 초대 링크 공유 방식의 1:1 대결 기능
 
 
-# Vercel URL
-https://team-project-git-develop-123-a447.vercel.app/
+# 기능 추가 Vercel URL
+https://team-project-black.vercel.app/
 
 =======
 

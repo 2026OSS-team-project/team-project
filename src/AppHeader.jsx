@@ -1,15 +1,22 @@
-import React from "react";
-import PropTypes from "prop-types";
-import { formatTime } from "./rankingService";
+import React from 'react';
+import PropTypes from 'prop-types';
+import { formatTime } from './rankingService';
 
-import "./AppHeader.css";
+import './AppHeader.css';
 
-const AppHeader = ({ moves, elapsedMs, onNewGame, onRestart, onGoHome }) => (
+const AppHeader = ({
+  moves,
+  elapsedMs,
+  onNewGame,
+  onRestart,
+  onGoHome,
+  onGoRoomList,
+}) => (
   <header className="App-header">
     <div
       className="App-header-title"
       onClick={onGoHome}
-      style={{ cursor: "pointer" }}
+      style={{ cursor: 'pointer' }}
     >
       React Puzzle Games - Memory Puzzle
     </div>
@@ -17,6 +24,10 @@ const AppHeader = ({ moves, elapsedMs, onNewGame, onRestart, onGoHome }) => (
       <button className="header-btn" onClick={onGoHome}>
         <span className="btn-icon">⌂</span>
         HOME
+      </button>
+      <button className="header-btn" onClick={onGoRoomList}>
+        <span className="btn-icon">☰</span>
+        방 목록
       </button>
       <button className="header-btn" onClick={onNewGame}>
         <span className="btn-icon">⏻</span>
@@ -44,6 +55,7 @@ AppHeader.propTypes = {
   onNewGame: PropTypes.func.isRequired,
   onRestart: PropTypes.func.isRequired,
   onGoHome: PropTypes.func.isRequired,
+  onGoRoomList: PropTypes.func.isRequired,
 };
 
 AppHeader.defaultProps = {
