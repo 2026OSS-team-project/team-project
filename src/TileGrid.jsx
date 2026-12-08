@@ -1,14 +1,20 @@
-import React, { Component } from 'react';
-import PropTypes from 'prop-types';
+import React, { Component } from "react";
+import PropTypes from "prop-types";
 
-import Tile from './Tile';
+import Tile from "./Tile";
 
-import './TileGrid.css';
+import "./TileGrid.css";
 
 class TileGrid extends Component {
   render() {
+    const gridStyle = {
+      display: "grid",
+      gridTemplateColumns: `repeat(${this.props.gridSize}, auto)`,
+      justifyContent: "center",
+    };
+
     return (
-      <div className="TileGrid">
+      <div className="TileGrid" style={gridStyle}>
         {this.props.tiles.map((tile, i) => {
           return (
             <Tile
@@ -34,6 +40,8 @@ TileGrid.propTypes = {
     }),
   ).isRequired,
   gameId: PropTypes.number.isRequired,
+  gridSize: PropTypes.number.isRequired,
+  lock: PropTypes.bool,
   onClick: PropTypes.func.isRequired,
   onFlip: PropTypes.func.isRequired,
 };
