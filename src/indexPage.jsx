@@ -2,7 +2,9 @@ import React, { useEffect, useState } from "react";
 import Footer from "./Footer";
 import RankingBoard from "./RankingBoard";
 import CustomGameForm from "./CustomGameForm";
-import { getMyBestRecords, formatTime } from "./rankingService";
+import RoomList from "./RoomList";
+import RoomSetup from "./RoomSetup";
+import { getMyBestRecords } from "./rankingService";
 import { PHOTO_MODES } from "./photoApiService";
 import { getCustomGames, deleteCustomGame } from "./customGameService";
 import {
@@ -13,6 +15,27 @@ import {
 } from "./roomService";
 import "./indexPage.css";
 
+// 저장된 커스텀 게임 목록에서 id가 일치하는 항목을 찾음
+function findCustomGameById(list, targetId) {
+  if (!targetId) return null;
+  for (let i = 0; i < list.length; i++) {
+    if (list[i].id === targetId) {
+      return list[i];
+    }
+  }
+  return null;
+}
+
+// 선택한 사진 모드 키에 해당하는 화면 표시용 이름 반환
+function getApiPhotoLabel(modeKey) {
+  for (let i = 0; i < PHOTO_MODES.length; i++) {
+    if (PHOTO_MODES[i].key === modeKey) {
+      return PHOTO_MODES[i].label;
+    }
+  }
+  return "기본 사진";
+}
+
 function IndexPage({
   levels,
   initialLevel,
@@ -22,23 +45,25 @@ function IndexPage({
   onGoogleLogin,
   onLogout,
 }) {
-  const [step, setStep] = useState(initialStep || "mode"); // "mode" | "rooms" | "setup" | "ranking" | "customForm"
+  // 현재 보여줄 화면 상태 관리
+  const [step, setStep] = useState(initialStep || "mode");
   const [selectedLevel, setSelectedLevel] = useState(initialLevel);
-  const [photoTab, setPhotoTab] = useState("api"); // "api" | "custom"
+  const [photoTab, setPhotoTab] = useState("api");
   const [photoMode, setPhotoMode] = useState("default");
   const [selectedCustomId, setSelectedCustomId] = useState("");
   const [customGames, setCustomGames] = useState([]);
   const [editingGame, setEditingGame] = useState(null);
   const [myRecords, setMyRecords] = useState({});
 
-  // 방 목록 / 방 생성·수정 관련 상태
+  // 방 목록과 방 생성 및 수정에 필요한 상태
   const [rooms, setRooms] = useState([]);
   const [roomsLoading, setRoomsLoading] = useState(false);
   const [roomTitle, setRoomTitle] = useState("");
   const [editingRoom, setEditingRoom] = useState(null);
   const [roomSaving, setRoomSaving] = useState(false);
+  const [roomError, setRoomError] = useState("");
 
-  // 커스텀 게임 목록 불러오기
+  // Firestore에서 커스텀 게임 목록 조회
   async function loadCustomGames() {
     try {
       const list = await getCustomGames();
@@ -50,7 +75,7 @@ function IndexPage({
     }
   }
 
-  // 방 목록 불러오기
+  // Firestore에서 방 목록 조회
   async function loadRooms() {
     setRoomsLoading(true);
     try {
@@ -63,6 +88,7 @@ function IndexPage({
     }
   }
 
+  // 방 목록이나 방 설정 화면에 들어올 때 최신 데이터를 다시 불러옴
   useEffect(() => {
     if (step === "rooms") {
       loadRooms();
@@ -72,6 +98,7 @@ function IndexPage({
     }
   }, [step]);
 
+  // 로그인한 사용자의 난이도별 최고 기록 조회
   useEffect(() => {
     if (!user) {
       setMyRecords({});
@@ -84,34 +111,31 @@ function IndexPage({
       .catch((err) => console.error("내 기록 불러오기 실패:", err));
   }, [user, levels, step]);
 
-  // 현재 선택된 커스텀 게임 객체 찾기
-  function getSelectedCustomGame() {
-    if (!selectedCustomId) return null;
-    for (let i = 0; i < customGames.length; i++) {
-      if (customGames[i].id === selectedCustomId) {
-        return customGames[i];
-      }
+  function handleRoomTitleChange(value) {
+    setRoomTitle(value);
+    if (roomError) {
+      setRoomError("");
     }
-    return null;
   }
 
-  // 사진 선택 탭: 기본 / API 사진 클릭
   function handleSelectApiTab() {
     setPhotoTab("api");
+    setRoomError("");
     if (!photoMode) {
       setPhotoMode("default");
     }
   }
 
-  // 사진 선택 탭: 커스텀 게임 클릭 (탭만 전환)
   function handleSelectCustomTab() {
     setPhotoTab("custom");
+    setRoomError("");
   }
 
   function handleApiPhotoChange(e) {
     const value = e.target.value;
     if (!value) return;
     setPhotoMode(value);
+    setRoomError("");
   }
 
   function handleOpenCreateForm() {
@@ -124,14 +148,14 @@ function IndexPage({
   }
 
   function handleOpenEditForm() {
-    const target = getSelectedCustomGame();
+    const target = findCustomGameById(customGames, selectedCustomId);
     if (!target) return;
     setEditingGame(target);
     setStep("customForm");
   }
 
   async function handleDeleteCustomGame() {
-    const target = getSelectedCustomGame();
+    const target = findCustomGameById(customGames, selectedCustomId);
     if (!target) return;
 
     const ok = window.confirm(
@@ -149,15 +173,17 @@ function IndexPage({
     }
   }
 
+  // 커스텀 사진 저장이 끝나면 방 설정 화면으로 돌아가 방금 만든 항목을 선택
   async function handleFormSaved(savedGameId) {
     await loadCustomGames();
     setEditingGame(null);
     setSelectedCustomId(savedGameId);
     setPhotoTab("custom");
+    setRoomError("");
     setStep("setup");
   }
 
-  // 방 생성 화면 열기
+  // 새 방 만들기 화면을 열면서 입력값 초기화
   function handleOpenCreateRoom() {
     if (!user) {
       alert("구글 로그인 후 게임 방을 생성할 수 있습니다.");
@@ -165,6 +191,7 @@ function IndexPage({
     }
     setEditingRoom(null);
     setRoomTitle("");
+    setRoomError("");
     setSelectedLevel(initialLevel);
     setPhotoTab("api");
     setPhotoMode("default");
@@ -172,11 +199,13 @@ function IndexPage({
     setStep("setup");
   }
 
-  // 방 수정 화면 열기
+  // 방 수정 버튼을 눌렀을 때 기존 방 설정을 그대로 채워서 열기
   function handleOpenEditRoom(e, room) {
+    // 카드 전체 클릭 이벤트가 같이 실행되지 않게 막음
     e.stopPropagation();
     setEditingRoom(room);
     setRoomTitle(room.title || "");
+    setRoomError("");
     setSelectedLevel(room.level || initialLevel);
 
     if (room.photoMode === "custom" && room.customGameId) {
@@ -191,7 +220,6 @@ function IndexPage({
     setStep("setup");
   }
 
-  // 방 삭제
   async function handleDeleteRoom(e, room) {
     e.stopPropagation();
     const ok = window.confirm(`"${room.title}" 방을 정말 삭제할까요?`);
@@ -206,25 +234,15 @@ function IndexPage({
     }
   }
 
-  // 방 목록에서 방 클릭 시 저장된 설정으로 즉시 게임 실행
+  // 목록에서 방을 선택하면 저장된 난이도와 사진 설정으로 바로 게임 시작
   async function handlePlayRoom(room) {
     if (room.photoMode === "custom") {
-      let targetCustom = null;
-      for (let i = 0; i < customGames.length; i++) {
-        if (customGames[i].id === room.customGameId) {
-          targetCustom = customGames[i];
-          break;
-        }
-      }
+      let targetCustom = findCustomGameById(customGames, room.customGameId);
 
+      // 현재 목록에 없으면 최신 커스텀 목록을 한 번 더 조회
       if (!targetCustom) {
         const latestList = await loadCustomGames();
-        for (let i = 0; i < latestList.length; i++) {
-          if (latestList[i].id === room.customGameId) {
-            targetCustom = latestList[i];
-            break;
-          }
-        }
+        targetCustom = findCustomGameById(latestList, room.customGameId);
       }
 
       if (!targetCustom) {
@@ -239,39 +257,34 @@ function IndexPage({
     onStartGame(room.level, room.photoMode || "default", null);
   }
 
-  // 방 저장 (생성 또는 수정) + 옵션에 따라 바로 게임 시작
+  // 방 정보를 검증한 뒤 Firestore에 저장하고 필요하면 바로 시작
   async function handleSaveRoom(startImmediately) {
+    setRoomError("");
+
     const trimmedTitle = roomTitle.trim();
     if (!trimmedTitle) {
-      alert("방 제목을 입력해 주세요.");
+      setRoomError("방 제목을 입력해 주세요.");
       return;
     }
 
     if (!user) {
-      alert("구글 로그인 후 방을 저장할 수 있습니다.");
+      setRoomError("구글 로그인 후 방을 저장할 수 있습니다.");
       return;
     }
 
-    const selectedCustom = getSelectedCustomGame();
+    const selectedCustom = findCustomGameById(customGames, selectedCustomId);
     let finalPhotoMode = photoMode || "default";
     let finalCustomGameId = "";
-    let finalPhotoLabel = "기본 사진";
+    let finalPhotoLabel = getApiPhotoLabel(finalPhotoMode);
 
     if (photoTab === "custom") {
       if (!selectedCustom) {
-        alert("커스텀 게임을 먼저 만들어 주세요.");
+        setRoomError("커스텀 게임을 먼저 만들어 주세요.");
         return;
       }
       finalPhotoMode = "custom";
       finalCustomGameId = selectedCustom.id;
       finalPhotoLabel = `커스텀: ${selectedCustom.title}`;
-    } else {
-      for (let i = 0; i < PHOTO_MODES.length; i++) {
-        if (PHOTO_MODES[i].key === finalPhotoMode) {
-          finalPhotoLabel = PHOTO_MODES[i].label;
-          break;
-        }
-      }
     }
 
     const roomData = {
@@ -303,13 +316,19 @@ function IndexPage({
       }
     } catch (err) {
       console.error("방 저장 실패:", err);
-      alert("방 저장에 실패했습니다. Firestore 규칙을 확인해 주세요.");
+      setRoomError("방 저장에 실패했습니다. 잠시 후 다시 시도해 주세요.");
     } finally {
       setRoomSaving(false);
     }
   }
 
-  // 공통 로그인/프로필 영역
+  function handleExitSetup(targetStep) {
+    setEditingRoom(null);
+    setRoomError("");
+    setStep(targetStep);
+  }
+
+  // 로그인 여부에 따라 헤더 우측 로그인 버튼 또는 프로필 표시
   let authControl = (
     <button className="google-login-btn" onClick={onGoogleLogin}>
       <span className="google-badge">G</span>
@@ -341,7 +360,6 @@ function IndexPage({
     );
   }
 
-  // 랭킹 화면
   if (step === "ranking") {
     return (
       <RankingBoard
@@ -353,7 +371,6 @@ function IndexPage({
     );
   }
 
-  // 커스텀 게임 생성 / 수정 화면
   if (step === "customForm") {
     return (
       <CustomGameForm
@@ -369,262 +386,56 @@ function IndexPage({
     );
   }
 
-  // 1단계: 첫 홈 화면
-  if (step === "mode") {
-    return (
-      <div className="App">
-        <header className="App-header">
-          <div
-            className="App-header-title"
-            onClick={() => setStep("mode")}
-            style={{ cursor: "pointer" }}
-          >
-            Memory Puzzle
-          </div>
-          <div className="App-header-controls">{authControl}</div>
-        </header>
-
-        <div className="App-content">
-          <div className="IndexPage-card">
-            <h2 className="IndexPage-heading">Memory Puzzle</h2>
-            <p className="IndexPage-subtext">
-              게임을 시작하거나 랭킹을 확인해 보세요.
-            </p>
-
-            <div className="IndexPage-mode-group">
-              <button
-                className="IndexPage-btn primary"
-                onClick={() => setStep("rooms")}
-              >
-                게임 시작
-              </button>
-              <button
-                className="IndexPage-btn secondary"
-                onClick={() => setStep("ranking")}
-              >
-                🏆 랭킹
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <Footer />
-      </div>
-    );
-  }
-
-  // 2단계: 방 목록 화면
   if (step === "rooms") {
-    const roomElements = [];
-    for (let i = 0; i < rooms.length; i++) {
-      const room = rooms[i];
-      const levelInfo = levels[room.level];
-      const levelLabel = levelInfo ? levelInfo.label : `Level ${room.level}`;
-      const isRoomOwner = Boolean(user && room.ownerId === user.uid);
+    return (
+      <RoomList
+        levels={levels}
+        rooms={rooms}
+        roomsLoading={roomsLoading}
+        user={user}
+        authControl={authControl}
+        onGoHome={() => setStep("mode")}
+        onCreateRoom={handleOpenCreateRoom}
+        onPlayRoom={handlePlayRoom}
+        onEditRoom={handleOpenEditRoom}
+        onDeleteRoom={handleDeleteRoom}
+      />
+    );
+  }
 
-      roomElements.push(
-        <div
-          key={room.id}
-          className="RoomList-item"
-          onClick={() => handlePlayRoom(room)}
-        >
-          <div className="RoomList-info">
-            <div className="RoomList-title">{room.title}</div>
-            <div className="RoomList-meta">
-              {levelLabel} · {room.photoLabel || "기본 사진"} ·{" "}
-              {room.ownerName || "익명"}
-            </div>
-          </div>
-
-          {isRoomOwner && (
-            <div className="RoomList-actions">
-              <button
-                type="button"
-                className="IndexPage-small-btn"
-                onClick={(e) => handleOpenEditRoom(e, room)}
-              >
-                수정
-              </button>
-              <button
-                type="button"
-                className="IndexPage-small-btn danger"
-                onClick={(e) => handleDeleteRoom(e, room)}
-              >
-                삭제
-              </button>
-            </div>
-          )}
-        </div>,
-      );
-    }
+  if (step === "setup") {
+    const selectedCustomGame = findCustomGameById(
+      customGames,
+      selectedCustomId,
+    );
 
     return (
-      <div className="App">
-        <header className="App-header">
-          <div
-            className="App-header-title"
-            onClick={() => setStep("mode")}
-            style={{ cursor: "pointer" }}
-          >
-            Memory Puzzle
-          </div>
-          <div className="App-header-controls">{authControl}</div>
-        </header>
-
-        <div className="App-content">
-          <div className="IndexPage-card" style={{ maxWidth: 520 }}>
-            <div
-              style={{
-                position: "relative",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                marginBottom: 16,
-              }}
-            >
-              <button
-                className="IndexPage-option-btn"
-                onClick={() => setStep("mode")}
-                style={{
-                  position: "absolute",
-                  left: 0,
-                  minHeight: 34,
-                  padding: "4px 10px",
-                  fontSize: 13,
-                }}
-              >
-                ← 뒤로
-              </button>
-              <h2 className="IndexPage-heading" style={{ margin: 0 }}>
-                방 목록
-              </h2>
-            </div>
-
-            <button
-              className="IndexPage-btn primary"
-              onClick={handleOpenCreateRoom}
-              style={{ marginBottom: 16 }}
-            >
-              + 게임 방 생성
-            </button>
-
-            {roomsLoading ? (
-              <p className="RoomList-empty">방 목록을 불러오는 중...</p>
-            ) : rooms.length === 0 ? (
-              <div className="RoomList-empty">
-                생성된 방이 없습니다.
-                <br />
-                위의 <strong>게임 방 생성</strong> 버튼을 눌러 방을 만들어
-                보세요.
-              </div>
-            ) : (
-              <div className="RoomList-items">{roomElements}</div>
-            )}
-          </div>
-        </div>
-
-        <Footer />
-      </div>
+      <RoomSetup
+        levels={levels}
+        initialLevel={initialLevel}
+        user={user}
+        myRecords={myRecords}
+        editingRoom={editingRoom}
+        roomTitle={roomTitle}
+        onRoomTitleChange={handleRoomTitleChange}
+        selectedLevel={selectedLevel}
+        onSelectLevel={setSelectedLevel}
+        photoTab={photoTab}
+        onSelectApiTab={handleSelectApiTab}
+        onSelectCustomTab={handleSelectCustomTab}
+        photoMode={photoMode}
+        onApiPhotoChange={handleApiPhotoChange}
+        selectedCustomGame={selectedCustomGame}
+        onOpenCreateCustom={handleOpenCreateForm}
+        onOpenEditCustom={handleOpenEditForm}
+        onDeleteCustom={handleDeleteCustomGame}
+        roomError={roomError}
+        roomSaving={roomSaving}
+        onSaveRoom={handleSaveRoom}
+        onBack={() => handleExitSetup("rooms")}
+        onGoHome={() => handleExitSetup("mode")}
+      />
     );
-  }
-
-  // 3단계: 방 설정 화면 (생성 및 수정)
-  const selectedLevelInfo = levels[selectedLevel];
-  const selectedLevelLabel = selectedLevelInfo.label;
-  const requiredPairs = Math.floor(
-    (selectedLevelInfo.size * selectedLevelInfo.size) / 2,
-  );
-
-  const levelKeys = Object.keys(levels);
-  const levelButtons = [];
-
-  for (let i = 0; i < levelKeys.length; i++) {
-    const key = levelKeys[i];
-    const levelNum = Number(key);
-    const label = levels[key].label;
-    const best = myRecords[key];
-
-    let btnClass = "IndexPage-option-btn";
-    let btnText = label;
-
-    if (selectedLevel === levelNum) {
-      btnClass = "IndexPage-option-btn active";
-      btnText = "✓ " + label;
-    }
-
-    let bestElement = null;
-    if (best != null) {
-      bestElement = (
-        <span style={{ fontSize: 12, opacity: 0.85 }}>
-          최고 {formatTime(best)}
-        </span>
-      );
-    }
-
-    levelButtons.push(
-      <button
-        key={key}
-        className={btnClass}
-        onClick={() => setSelectedLevel(levelNum)}
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-        }}
-      >
-        <span>{btnText}</span>
-        {bestElement}
-      </button>,
-    );
-  }
-
-  // 기본 / API 사진 select 옵션
-  const apiPhotoOptions = [];
-  let selectedPhotoLabel = "기본 사진";
-
-  for (let i = 0; i < PHOTO_MODES.length; i++) {
-    const mode = PHOTO_MODES[i];
-    if (photoTab === "api" && photoMode === mode.key) {
-      selectedPhotoLabel = mode.label;
-    }
-    apiPhotoOptions.push(
-      <option key={mode.key} value={mode.key}>
-        {mode.label}
-      </option>,
-    );
-  }
-
-  const selectedCustomGame = getSelectedCustomGame();
-  const isApiTab = photoTab === "api";
-  const isCustomTab = photoTab === "custom";
-
-  if (isCustomTab) {
-    selectedPhotoLabel = selectedCustomGame
-      ? `커스텀: ${selectedCustomGame.title}`
-      : "커스텀 게임 (미등록)";
-  }
-
-  let isOwner = false;
-  if (user && selectedCustomGame && selectedCustomGame.ownerId === user.uid) {
-    isOwner = true;
-  }
-
-  let shortageWarning = null;
-  if (isCustomTab && selectedCustomGame) {
-    const customCount = selectedCustomGame.images
-      ? selectedCustomGame.images.length
-      : 0;
-
-    if (customCount < requiredPairs) {
-      const missingCount = requiredPairs - customCount;
-      shortageWarning = (
-        <div className="IndexPage-warning">
-          ⚠️ {selectedLevelLabel}에는 사진 {requiredPairs}장이 필요합니다. 현재
-          커스텀 게임에 {customCount}장만 등록되어 있어 부족한 {missingCount}
-          장은 <strong>기본 사진이 섞여서</strong> 출제됩니다.
-        </div>
-      );
-    }
   }
 
   return (
@@ -632,195 +443,35 @@ function IndexPage({
       <header className="App-header">
         <div
           className="App-header-title"
-          onClick={() => {
-            setEditingRoom(null);
-            setStep("mode");
-          }}
+          onClick={() => setStep("mode")}
           style={{ cursor: "pointer" }}
         >
           Memory Puzzle
         </div>
+        <div className="App-header-controls">{authControl}</div>
       </header>
 
       <div className="App-content">
-        <div className="IndexPage-card" style={{ maxWidth: 460 }}>
-          <div
-            style={{
-              position: "relative",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              marginBottom: 8,
-            }}
-          >
+        <div className="IndexPage-card">
+          <h2 className="IndexPage-heading">Memory Puzzle</h2>
+          <p className="IndexPage-subtext">
+            게임을 시작하거나 랭킹을 확인해 보세요.
+          </p>
+
+          <div className="IndexPage-mode-group">
             <button
-              className="IndexPage-option-btn"
-              onClick={() => {
-                setEditingRoom(null);
-                setStep("rooms");
-              }}
-              style={{
-                position: "absolute",
-                left: 0,
-                minHeight: 34,
-                padding: "4px 10px",
-                fontSize: 13,
-              }}
+              className="IndexPage-btn primary"
+              onClick={() => setStep("rooms")}
             >
-              ← 뒤로
+              게임 시작
             </button>
-            <h2 className="IndexPage-heading" style={{ margin: 0 }}>
-              {editingRoom ? "방 수정" : "방 설정"}
-            </h2>
-          </div>
-
-          <div className="IndexPage-section">
-            <label className="IndexPage-label" htmlFor="room-title-input">
-              방 제목
-            </label>
-            <input
-              id="room-title-input"
-              type="text"
-              className="CustomForm-input"
-              placeholder="예: 4x4 강아지 스피드전"
-              value={roomTitle}
-              onChange={(e) => setRoomTitle(e.target.value)}
-              maxLength={30}
-            />
-          </div>
-
-          <div className="IndexPage-section">
-            <p className="IndexPage-label">난이도 선택</p>
-            <div className="IndexPage-level-list">{levelButtons}</div>
-          </div>
-
-          <div className="IndexPage-section">
-            <p className="IndexPage-label">사진 선택</p>
-
-            {/* 기본/API vs 커스텀 게임 선택 버튼 */}
-            <div className="IndexPage-photo-grid">
-              <button
-                type="button"
-                className={`IndexPage-option-btn ${isApiTab ? "active" : ""}`}
-                onClick={handleSelectApiTab}
-              >
-                {isApiTab ? "✓ 기본 / API 사진" : "기본 / API 사진"}
-              </button>
-              <button
-                type="button"
-                className={`IndexPage-option-btn ${isCustomTab ? "active" : ""}`}
-                onClick={handleSelectCustomTab}
-              >
-                {isCustomTab ? "✓ 커스텀 게임" : "커스텀 게임"}
-              </button>
-            </div>
-
-            {/* 기본 / API 사진 선택 시 select 표시 */}
-            {isApiTab && (
-              <div style={{ marginTop: 10 }}>
-                <select
-                  id="api-photo-select"
-                  className="IndexPage-select active-select"
-                  value={photoMode}
-                  onChange={handleApiPhotoChange}
-                >
-                  {apiPhotoOptions}
-                </select>
-              </div>
-            )}
-
-            {/* 커스텀 게임 선택 시 만들기 버튼 또는 등록 완료 정보 표시 */}
-            {isCustomTab && (
-              <div className="CustomSelected-box">
-                {selectedCustomGame ? (
-                  <>
-                    <div className="CustomSelected-info">
-                      <strong>{selectedCustomGame.title}</strong> (
-                      {selectedCustomGame.images
-                        ? selectedCustomGame.images.length
-                        : 0}
-                      장)
-                    </div>
-                    <div
-                      className="IndexPage-custom-actions"
-                      style={{ marginTop: 8 }}
-                    >
-                      <button
-                        type="button"
-                        className="IndexPage-small-btn create"
-                        onClick={handleOpenCreateForm}
-                      >
-                        + 커스텀 게임 만들기
-                      </button>
-                      {isOwner && (
-                        <>
-                          <button
-                            type="button"
-                            className="IndexPage-small-btn"
-                            onClick={handleOpenEditForm}
-                          >
-                            수정
-                          </button>
-                          <button
-                            type="button"
-                            className="IndexPage-small-btn danger"
-                            onClick={handleDeleteCustomGame}
-                          >
-                            삭제
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  </>
-                ) : (
-                  <button
-                    type="button"
-                    className="IndexPage-btn secondary"
-                    style={{ minHeight: 40, padding: "8px 14px", fontSize: 14 }}
-                    onClick={handleOpenCreateForm}
-                  >
-                    + 커스텀 게임 만들기
-                  </button>
-                )}
-              </div>
-            )}
-
-            {shortageWarning}
-          </div>
-
-          <div className="IndexPage-summary">
-            <span className="IndexPage-summary-title">현재 선택</span>
-            <span className="IndexPage-summary-value">
-              {selectedLevelLabel} · {selectedPhotoLabel}
-            </span>
-          </div>
-
-          {editingRoom ? (
-            <div className="RoomForm-btn-row">
-              <button
-                className="IndexPage-btn secondary"
-                onClick={() => handleSaveRoom(false)}
-                disabled={roomSaving}
-              >
-                {roomSaving ? "저장 중..." : "수정 저장"}
-              </button>
-              <button
-                className="IndexPage-btn primary"
-                onClick={() => handleSaveRoom(true)}
-                disabled={roomSaving}
-              >
-                {roomSaving ? "저장 중..." : "저장 후 시작"}
-              </button>
-            </div>
-          ) : (
             <button
-              className="IndexPage-btn primary start-btn"
-              onClick={() => handleSaveRoom(true)}
-              disabled={roomSaving}
+              className="IndexPage-btn secondary"
+              onClick={() => setStep("ranking")}
             >
-              {roomSaving ? "방 생성 중..." : "게임 시작"}
+              🏆 랭킹
             </button>
-          )}
+          </div>
         </div>
       </div>
 
