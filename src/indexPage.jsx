@@ -330,9 +330,13 @@ function IndexPage({
 
   // 로그인 여부에 따라 헤더 우측 로그인 버튼 또는 프로필 표시
   let authControl = (
-    <button className="google-login-btn" onClick={onGoogleLogin}>
-      <span className="google-badge">G</span>
-      Google 로그인
+    <button
+      type="button"
+      className="btn btn-light btn-sm rounded-pill border shadow-sm d-inline-flex align-items-center gap-2 px-3 Home-auth-login-btn"
+      onClick={onGoogleLogin}
+    >
+      <span className="Home-google-badge">G</span>
+      <span>Google 로그인</span>
     </button>
   );
 
@@ -341,7 +345,7 @@ function IndexPage({
     if (user.photoURL) {
       avatarElement = (
         <img
-          className="user-avatar"
+          className="Home-auth-avatar"
           src={user.photoURL}
           alt="프로필"
           referrerPolicy="no-referrer"
@@ -350,10 +354,14 @@ function IndexPage({
     }
 
     authControl = (
-      <div className="user-profile-bar">
+      <div className="Home-auth-pill d-inline-flex align-items-center gap-2">
         {avatarElement}
-        <span className="user-name">{user.displayName}님</span>
-        <button className="google-login-btn" onClick={onLogout}>
+        <span className="Home-auth-name">{user.displayName}님</span>
+        <button
+          type="button"
+          className="btn btn-outline-secondary btn-sm rounded-pill Home-logout-btn"
+          onClick={onLogout}
+        >
           로그아웃
         </button>
       </div>
@@ -451,26 +459,84 @@ function IndexPage({
         <div className="App-header-controls">{authControl}</div>
       </header>
 
-      <div className="App-content">
-        <div className="IndexPage-card">
-          <h2 className="IndexPage-heading">Memory Puzzle</h2>
-          <p className="IndexPage-subtext">
-            게임을 시작하거나 랭킹을 확인해 보세요.
-          </p>
+      <div className="App-content py-4 px-3">
+        <div className="Home-shell card border-0 shadow-sm w-100">
+          {/* 상단 히어로 */}
+          <div className="Home-hero text-center">
+            <div className="Home-emblem mx-auto mb-3" aria-hidden="true">
+              <span className="Home-tile t1" />
+              <span className="Home-tile t2" />
+              <span className="Home-tile t3" />
+              <span className="Home-tile t4" />
+            </div>
 
-          <div className="IndexPage-mode-group">
-            <button
-              className="IndexPage-btn primary"
-              onClick={() => setStep("rooms")}
-            >
-              게임 시작
-            </button>
-            <button
-              className="IndexPage-btn secondary"
-              onClick={() => setStep("ranking")}
-            >
-              🏆 랭킹
-            </button>
+            <span className="Home-eyebrow">CARD MATCHING GAME</span>
+            <h2 className="Home-title">Memory Puzzle</h2>
+            <p className="Home-subtitle mb-0">
+              게임을 시작하거나 랭킹을 확인해 보세요.
+            </p>
+          </div>
+
+          <div className="card-body p-4">
+            {/* 로그인 상태 요약 배너 */}
+            {user ? (
+              <div className="Home-status-banner d-flex align-items-center gap-2 mb-4">
+                {user.photoURL && (
+                  <img
+                    src={user.photoURL}
+                    alt="프로필"
+                    referrerPolicy="no-referrer"
+                    className="Home-status-avatar"
+                  />
+                )}
+                <div className="text-start min-w-0">
+                  <div className="Home-status-label">플레이어</div>
+                  <div className="Home-status-name text-truncate">
+                    {user.displayName}님
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="Home-guest-banner d-flex align-items-center justify-content-between gap-2 mb-4">
+                <span className="small text-secondary text-start">
+                  로그인하면 방 생성과 랭킹 등록을 이용할 수 있어요.
+                </span>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline-primary rounded-pill flex-shrink-0 fw-semibold"
+                  onClick={onGoogleLogin}
+                >
+                  로그인
+                </button>
+              </div>
+            )}
+
+            {/* 메인 액션 버튼 */}
+            <div className="d-grid gap-3">
+              <button
+                type="button"
+                className="btn btn-primary btn-lg Home-action-btn primary"
+                onClick={() => setStep("rooms")}
+              >
+                <span className="d-flex align-items-center gap-2">
+                  <span className="Home-btn-icon">▶</span>
+                  <span>게임 시작</span>
+                </span>
+                <span className="Home-btn-arrow">→</span>
+              </button>
+
+              <button
+                type="button"
+                className="btn btn-outline-primary btn-lg Home-action-btn secondary"
+                onClick={() => setStep("ranking")}
+              >
+                <span className="d-flex align-items-center gap-2">
+                  <span className="Home-btn-icon">🏆</span>
+                  <span>랭킹</span>
+                </span>
+                <span className="Home-btn-sub">TOP 10</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
