@@ -485,3 +485,25 @@
   font-size: 13px;
   color: #2f5555;
 }
+
+.IndexPage-photo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+@media (max-width: 480px) {
+  .IndexPage-card {
+    padding: 20px 16px;
+  }
+
+  .RoomList-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .RoomList-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
