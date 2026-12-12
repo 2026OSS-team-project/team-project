@@ -507,3 +507,286 @@
     justify-content: flex-end;
   }
 }
+/* ===== Bootstrap 기본 파란색 → 원래 테마 색 덮어쓰기 ===== */
+:root {
+  --bs-primary: #4a7c7c;
+  --bs-primary-rgb: 74, 124, 124;
+}
+
+.btn-primary {
+  --bs-btn-bg: #4a7c7c;
+  --bs-btn-border-color: #4a7c7c;
+  --bs-btn-hover-bg: #3b6666;
+  --bs-btn-hover-border-color: #3b6666;
+  --bs-btn-active-bg: #335959;
+  --bs-btn-active-border-color: #335959;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: #4a7c7c;
+  --bs-btn-border-color: #4a7c7c;
+  --bs-btn-hover-bg: #4a7c7c;
+  --bs-btn-hover-border-color: #4a7c7c;
+  --bs-btn-active-bg: #3b6666;
+  --bs-btn-active-border-color: #3b6666;
+}
+
+.text-primary {
+  color: #4a7c7c !important;
+}
+
+/* ===== Home / Auth (Bootstrap + Original Teal Theme) ===== */
+.Home-auth-login-btn {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1e293b;
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+
+.Home-google-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #4a7c7c;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.Home-auth-pill {
+  padding: 4px 6px 4px 10px;
+  border-radius: 999px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.Home-auth-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
+}
+
+.Home-auth-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.Home-logout-btn {
+  font-size: 12px;
+  padding: 2px 10px;
+}
+
+.Home-shell {
+  max-width: 460px;
+  border-radius: 22px !important;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 14px 36px rgba(74, 124, 124, 0.12) !important;
+}
+
+/* 상단 히어로 배너 */
+.Home-hero {
+  position: relative;
+  padding: 32px 24px 28px;
+  background: linear-gradient(135deg, #4a7c7c 0%, #5c9191 60%, #78abab 100%);
+  color: #ffffff;
+  overflow: hidden;
+}
+
+.Home-hero::after {
+  content: "";
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  top: -60px;
+  right: -50px;
+  pointer-events: none;
+}
+
+/* 2x2 퍼즐 카드 아이콘 엠블럼 */
+.Home-emblem {
+  width: 56px;
+  height: 56px;
+  padding: 9px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  backdrop-filter: blur(6px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+
+.Home-tile {
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.Home-tile.t2,
+.Home-tile.t3 {
+  background: rgba(238, 247, 247, 0.55);
+}
+
+.Home-eyebrow {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  opacity: 0.88;
+  margin-bottom: 6px;
+}
+
+.Home-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.Home-subtitle {
+  margin-top: 6px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* 로그인 / 게스트 배너 */
+.Home-status-banner {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, #f4fafa 0%, #eef7f7 100%);
+  border: 1px solid #c5dfdf;
+}
+
+.Home-status-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+  flex-shrink: 0;
+}
+
+.Home-status-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #2f5656;
+}
+
+.Home-status-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.Home-progress-badge {
+  background: #4a7c7c;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 11px;
+  flex-shrink: 0;
+}
+
+.Home-guest-banner {
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+}
+
+/* 메인 버튼 */
+.Home-action-btn {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px !important;
+  border-radius: 14px !important;
+  font-weight: 700 !important;
+  font-size: 16px !important;
+  transition: transform 0.18s ease, box-shadow 0.18s ease !important;
+}
+
+.Home-action-btn.primary {
+  background: linear-gradient(135deg, #4a7c7c 0%, #5c9191 100%) !important;
+  border: none !important;
+  box-shadow: 0 8px 18px rgba(74, 124, 124, 0.26);
+}
+
+.Home-action-btn.primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 22px rgba(74, 124, 124, 0.34);
+}
+
+.Home-action-btn.secondary {
+  background: #ffffff !important;
+  color: #4a7c7c !important;
+  border: 1.5px solid #c5dfdf !important;
+}
+
+.Home-action-btn.secondary:hover {
+  background: #f4fafa !important;
+  border-color: #4a7c7c !important;
+  transform: translateY(-2px);
+}
+
+.Home-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 14px;
+}
+
+.Home-action-btn.secondary .Home-btn-icon {
+  background: #f4fafa;
+}
+
+.Home-btn-arrow {
+  font-size: 18px;
+  opacity: 0.9;
+}
+
+.Home-btn-sub {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #eef7f7;
+  color: #2f5656;
+}
+
+/* 하단 3칸 특징 칩 */
+.Home-feature-chip {
+  padding: 10px 8px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  text-align: center;
+}
+
+.Home-feature-val {
+  font-size: 14px;
+  font-weight: 800;
+  color: #4a7c7c;
+}
+
+.Home-feature-desc {
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+}

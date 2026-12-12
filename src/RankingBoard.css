@@ -1,0 +1,414 @@
+.Ranking-shell {
+  max-width: 600px;
+  border-radius: 20px !important;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+/* 상단 청록 그라데이션 헤더 */
+.Ranking-hero {
+  position: relative;
+  padding: 24px 20px 22px;
+  background: linear-gradient(135deg, #4a7c7c 0%, #5c9191 60%, #78abab 100%);
+  color: #ffffff;
+  text-align: center;
+}
+
+.Ranking-back-btn {
+  position: absolute;
+  top: 18px;
+  left: 16px;
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  border-radius: 10px !important;
+  backdrop-filter: blur(4px);
+}
+
+.Ranking-back-btn:hover {
+  background: rgba(255, 255, 255, 0.28) !important;
+}
+
+.Ranking-eyebrow {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  opacity: 0.85;
+  margin-bottom: 4px;
+}
+
+.Ranking-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.Ranking-subtitle {
+  margin-top: 4px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+/* 레벨 선택 필 탭 */
+.Ranking-level-bar {
+  display: flex;
+  gap: 6px;
+  padding: 5px;
+  background: #f1f5f9;
+  border-radius: 14px;
+  margin-bottom: 16px;
+}
+
+.Ranking-level-pill {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 6px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.Ranking-level-pill:hover {
+  color: #1e293b;
+}
+
+.Ranking-level-pill.active {
+  background: #ffffff;
+  color: #4a7c7c;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+/* 내 최고 기록 배너 */
+.Ranking-my-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, #f4fafa 0%, #eef7f7 100%);
+  border: 1px solid #c5dfdf;
+}
+
+.Ranking-my-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #2f5656;
+}
+
+.Ranking-my-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.Ranking-my-rank-badge {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #4a7c7c;
+  color: #ffffff;
+}
+
+.Ranking-my-time {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 16px;
+  font-weight: 800;
+  color: #2f5656;
+}
+
+/* 아바타 공통 */
+.Ranking-avatar {
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+  flex-shrink: 0;
+}
+
+.Ranking-avatar-fallback {
+  border-radius: 50%;
+  background: #eef7f7;
+  color: #2f5656;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+  flex-shrink: 0;
+}
+
+/* 로딩 / 빈 상태 */
+.Ranking-state-box {
+  padding: 44px 16px;
+  text-align: center;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 16px;
+}
+
+.Ranking-empty-icon {
+  font-size: 36px;
+  margin-bottom: 8px;
+}
+
+/* TOP 3 시상대 */
+.Ranking-podium {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  align-items: end;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.Ranking-podium-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 14px 8px 12px;
+  border-radius: 16px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  min-width: 0;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.Ranking-podium-card:not(.empty):hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+}
+
+.Ranking-podium-card.gold {
+  padding: 18px 10px 16px;
+  background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+  border: 1.5px solid #fcd34d;
+  box-shadow: 0 8px 20px rgba(245, 158, 11, 0.14);
+}
+
+.Ranking-podium-card.silver {
+  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+  border-color: #cbd5e1;
+}
+
+.Ranking-podium-card.bronze {
+  background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 100%);
+  border-color: #fdba74;
+}
+
+.Ranking-podium-card.is-me {
+  outline: 2px solid #4a7c7c;
+  outline-offset: -2px;
+}
+
+.Ranking-podium-card.empty {
+  min-height: 126px;
+  justify-content: center;
+  background: #f8fafc;
+  border: 1.5px dashed #cbd5e1;
+  box-shadow: none;
+}
+
+.Ranking-podium-rank {
+  font-size: 13px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.Ranking-podium-empty-text {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.Ranking-podium-medal {
+  font-size: 20px;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.Ranking-podium-card.gold .Ranking-podium-medal {
+  font-size: 24px;
+}
+
+.Ranking-podium-avatar-wrap {
+  position: relative;
+  margin-bottom: 8px;
+}
+
+.Ranking-rank-dot {
+  position: absolute;
+  bottom: -4px;
+  right: -4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ffffff;
+}
+
+.Ranking-rank-dot.gold {
+  background: #f59e0b;
+}
+
+.Ranking-rank-dot.silver {
+  background: #64748b;
+}
+
+.Ranking-rank-dot.bronze {
+  background: #ea580c;
+}
+
+.Ranking-podium-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  max-width: 100%;
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.Ranking-podium-time {
+  margin-top: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  font-weight: 800;
+  color: #4a7c7c;
+}
+
+.Ranking-podium-card.gold .Ranking-podium-time {
+  font-size: 14px;
+  color: #b45309;
+}
+
+.Ranking-podium-moves {
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+/* 4위 ~ 10위 카드형 리스트 */
+.Ranking-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.Ranking-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 13px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.Ranking-row:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.Ranking-row.is-me {
+  background: #f4fafa;
+  border-color: #c5dfdf;
+}
+
+.Ranking-row-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.Ranking-row-num {
+  width: 24px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 800;
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.Ranking-row-name-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.Ranking-row-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.Ranking-me-tag {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #4a7c7c;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.Ranking-row-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.Ranking-row-time {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 14px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.Ranking-row-moves {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  min-width: 36px;
+  text-align: right;
+}
+
+/* 모바일 대응 */
+@media (max-width: 480px) {
+  .Ranking-podium {
+    gap: 6px;
+  }
+
+  .Ranking-podium-card {
+    padding: 12px 6px 10px;
+  }
+
+  .Ranking-podium-time {
+    font-size: 12px;
+    padding: 2px 7px;
+  }
+}
