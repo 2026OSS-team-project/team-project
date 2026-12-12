@@ -1,0 +1,261 @@
+.RoomList-shell {
+  max-width: 580px;
+  border-radius: 20px !important;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 14px 36px rgba(74, 124, 124, 0.12) !important;
+}
+
+/* 상단 청록 그라데이션 헤더 */
+.RoomList-hero {
+  position: relative;
+  padding: 24px 20px 22px;
+  background: linear-gradient(135deg, #4a7c7c 0%, #5c9191 60%, #78abab 100%);
+  color: #ffffff;
+  text-align: center;
+}
+
+.RoomList-back-btn {
+  position: absolute;
+  top: 18px;
+  left: 16px;
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  border-radius: 10px !important;
+  backdrop-filter: blur(4px);
+}
+
+.RoomList-back-btn:hover {
+  background: rgba(255, 255, 255, 0.28) !important;
+}
+
+.RoomList-heading {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.RoomList-subtext {
+  margin-top: 4px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+/* 상단 요약 및 방 생성 버튼 */
+.RoomList-count {
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.RoomList-count strong {
+  color: #4a7c7c;
+  font-weight: 800;
+}
+
+.RoomList-create-btn {
+  padding: 10px 18px !important;
+  border-radius: 12px !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.01em;
+  color: #ffffff !important;
+  background: linear-gradient(135deg, #14b8a6 0%, #0f766e 100%) !important;
+  border: 1px solid #0d9488 !important;
+  box-shadow:
+    0 6px 16px rgba(15, 118, 110, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease,
+    filter 0.16s ease !important;
+}
+.RoomList-create-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 15px !important;
+  border-radius: 999px !important;
+  background: #eef7f7 !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #2f5656 !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  transition: background-color 0.16s ease, color 0.16s ease !important;
+}
+.RoomList-create-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 15px !important;
+  border-radius: 999px !important;
+  background: #eef7f7 !important;
+  border: 2px solid #4a7c7c !important;
+  box-shadow: none !important;
+  color: #2f5656 !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease !important;
+}
+
+.RoomList-create-btn:hover,
+.RoomList-create-btn:focus-visible {
+  background: #4a7c7c !important;
+  border-color: #4a7c7c !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+.RoomList-create-btn:active {
+  background: #3b6666 !important;
+  border-color: #3b6666 !important;
+  color: #ffffff !important;
+}
+
+
+/* 방 카드 목록 */
+.RoomList-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.RoomList-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  cursor: pointer;
+  text-align: left;
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    transform 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.RoomList-card:hover {
+  border-color: #4a7c7c;
+  background: #f4fafa;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(74, 124, 124, 0.1);
+}
+
+.RoomList-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.RoomList-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 6px;
+}
+
+.RoomList-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.RoomList-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.RoomList-badge.level {
+  background: #eef7f7;
+  color: #2f5656;
+  border: 1px solid #c5dfdf;
+}
+
+.RoomList-badge.photo {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+}
+
+.RoomList-owner {
+  font-size: 12px;
+  font-weight: 500;
+  color: #64748b;
+  margin-left: 2px;
+}
+
+/* 우측 액션 / 입장 칩 */
+.RoomList-right {
+  flex-shrink: 0;
+}
+
+.RoomList-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.RoomList-action-btn {
+  border-radius: 8px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  padding: 4px 10px !important;
+}
+
+.RoomList-play-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #eef7f7;
+  color: #2f5656;
+  font-size: 12px;
+  font-weight: 700;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.RoomList-card:hover .RoomList-play-chip {
+  background: #4a7c7c;
+  color: #ffffff;
+}
+
+/* 로딩 / 빈 상태 */
+.RoomList-state-box {
+  padding: 44px 16px;
+  text-align: center;
+  background: #f8fafc;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 16px;
+}
+
+.RoomList-empty-icon {
+  font-size: 34px;
+  margin-bottom: 8px;
+}
+
+/* 모바일 대응 */
+@media (max-width: 480px) {
+  .RoomList-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .RoomList-right {
+    display: flex;
+    justify-content: flex-end;
+  }
+}
