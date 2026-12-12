@@ -21,6 +21,7 @@
 .App-header-controls {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 12px;
 }
 
@@ -70,7 +71,7 @@
 }
 
 /* Mobile adjustments */
-@media (max-width: 480px) {
+@media (max-width: 767px) {
   .App-header {
     flex-direction: column;
     gap: 10px;

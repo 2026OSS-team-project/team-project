@@ -1,8 +1,8 @@
 .Tile-container {
   width: 100%;
   aspect-ratio: 1;
-  min-width: 70px;
-  min-height: 70px;
+  min-width: clamp(40px, 11vw, 70px);
+  min-height: clamp(40px, 11vw, 70px);
   position: relative;
   perspective: 800px;
 }
@@ -42,7 +42,7 @@
 }
 
 .Tile-container .Tile-card .front .question-mark {
-  font-size: clamp(24px, 5vw, 36px);
+  font-size: clamp(16px, 4vw, 32px);
   font-weight: 700;
   color: rgba(255, 255, 255, 0.3);
   user-select: none;
